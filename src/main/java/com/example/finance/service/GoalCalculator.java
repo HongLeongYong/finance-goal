@@ -73,37 +73,7 @@ public final class GoalCalculator {
         return months > MAX_MONTHS ? null : months;
     }
 
-    /** n 個月內達成目標，每月要存多少（已經夠了回傳 0） */
-    public static double requiredMonthly(double pv, double annualRate, int months, double target) {
-        double needed = (target - pv * growth(annualRate, months)) / annuityFactor(annualRate, months);
-        return Math.max(needed, 0);
-    }
 
-    /** n 個月內達成目標，現在本金要有多少 */
-    public static double requiredPrincipal(double pmt, double annualRate, int months, double target) {
-        return (target - pmt * annuityFactor(annualRate, months)) / growth(annualRate, months);
-    }
-
-    /** 要多少年報酬才能在 n 個月內達成；100% 年報酬也達不到回傳 null */
-    public static Double requiredAnnualReturn(double pv, double pmt, int months, double target) {
-        double lo = -0.5;
-        double hi = 1.0;
-        if (futureValue(pv, pmt, hi, months) < target) {
-            return null;
-        }
-        if (futureValue(pv, pmt, lo, months) >= target) {
-            return lo;
-        }
-        for (int i = 0; i < 100; i++) {
-            double mid = (lo + hi) / 2;
-            if (futureValue(pv, pmt, mid, months) >= target) {
-                hi = mid;
-            } else {
-                lo = mid;
-            }
-        }
-        return hi;
-    }
 
     /** 逐年資產：總額、其中「本金 + 累積存入」的部分（差額就是報酬） */
     public record YearPoint(int year, double total, double contributed) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org"
+<html lang="zh-Hant" xmlns:th="http://thymeleaf.org"
       th:replace="~{fragments/layout :: layout('目標試算', ~{::#page}, ~{})}">
 <body>
 <div id="page">
@@ -36,17 +36,21 @@
             </div>
             <div class="small muted" th:if="${r.hasTarget()}">
                 目標 <strong th:text="${@fmt.cur(r.target())}">$0</strong>
+                <!--/* 隱藏被動收入顯示
                 <span th:if="${r.goal().targetType.name() == 'PASSIVE_INCOME'}"
                       th:text="'（每月被動收入 ' + ${@fmt.cur(r.goal().monthlyPassiveIncome)} + '）'"></span>
+                */-->
             </div>
             <div class="goal-headline" th:text="${r.headline()}">每月要存 $53,794</div>
             <div class="small muted" th:text="${r.subline()}">比現在多</div>
             <div th:if="${r.hasTarget()}" style="margin-top: 10px">
                 <div class="bar"><span th:style="'width:' + ${r.progressPercent()} + '%'"></span></div>
                 <div class="small muted" th:text="'目前進度 ' + ${r.progressPercent()} + '%'">目前進度</div>
+                <!--/* 隱藏累積式每月應存進度
                 <div class="small" th:if="${r.contributions() != null}"
                      th:classappend="${r.contributions().thisMonth().compareTo(r.plannedMonthly()) >= 0} ? 'income' : 'expense'"
                      th:text="'💰 累積式・本月已存 ' + ${@fmt.cur(r.contributions().thisMonth())} + ' / 應存 ' + ${@fmt.cur(r.plannedMonthly())}"></div>
+                */-->
             </div>
         </a>
     </div>
