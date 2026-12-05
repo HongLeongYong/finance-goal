@@ -67,7 +67,7 @@
 	</div>
     */-->
 
-    <h3 class="form-section">2. 試算假設 <span class="small muted">（空白 = 用你的資料自動帶入）</span></h3>
+    <h3 class="form-section">2. 試算假設 <span class="small muted">（未填預設為 0）</span></h3>
     <div class="form-grid-3">
         <!-- 隱藏「目前本金從哪裡來」下拉選單，固定預設為 MANUAL（手動輸入本金） -->
         <div class="field" hidden>
@@ -78,21 +78,17 @@
         </div>
 
         <div class="field" data-show-principal="MANUAL">
-            <label for="principalOverride">目前本金（手動）</label>
+            <label for="principalOverride">目前本金</label>
             <input type="number" th:field="*{principalOverride}" min="0" step="any" placeholder="例如 50000">
             <div class="field-error" th:errors="*{principalOverride}"></div>
         </div>
         <div class="field">
             <label for="monthlySavingOverride">每月可存</label>
-            <input type="number" th:field="*{monthlySavingOverride}" step="any"
-                   th:placeholder="'自動：' + ${@fmt.cur(defaults.monthlySaving())}">
-            <div class="small muted" th:text="${defaults.savingBasis()}">近 3 個月平均</div>
+            <input type="number" th:field="*{monthlySavingOverride}" step="any" placeholder="例如 20000">
         </div>
         <div class="field">
             <label for="annualReturnOverride">預期年報酬（%）</label>
-            <input type="number" th:field="*{annualReturnOverride}" min="-20" max="50" step="0.1"
-                   th:placeholder="'自動：' + ${defaults.annualReturnPct()} + '%'">
-            <div class="small muted">自動值：現金和活存 0%，定存用實際利率，股票以 5% 估，依金額加權</div>
+            <input type="number" th:field="*{annualReturnOverride}" min="-20" max="50" step="0.1" placeholder="例如 5">
             <div class="field-error" th:errors="*{annualReturnOverride}"></div>
         </div>
         <div class="field">

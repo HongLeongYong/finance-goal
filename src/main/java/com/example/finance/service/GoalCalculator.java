@@ -24,14 +24,17 @@ public final class GoalCalculator {
 
     private GoalCalculator() {
     }
-
+    
+    //計算扣除通膨率影響，取得實際年成長率
     public static double realRate(double nominalAnnual, Double inflationAnnual) {
         if (inflationAnnual == null) {
             return nominalAnnual;
         }
         return (1 + nominalAnnual) / (1 + inflationAnnual) - 1;
     }
-
+    
+    
+    //
     private static double growth(double annualRate, int months) {
         return Math.pow(1 + annualRate / 12, months);
     }

@@ -29,16 +29,16 @@ public class GoalController {
             model.addAttribute("goalForm", new GoalForm());
         }
         model.addAttribute("results", goalService.evaluateAll());
-        model.addAttribute("defaults", goalService.defaults());
         return "goals/list";
     }
 
+    
+    //檢查form 輸入無誤後呼叫save 
     @PostMapping
     public String create(@Valid @ModelAttribute("goalForm") GoalForm form, BindingResult result,
             Model model, RedirectAttributes redirect) {
         if (result.hasErrors()) {
             model.addAttribute("results", goalService.evaluateAll());
-            model.addAttribute("defaults", goalService.defaults());
             model.addAttribute("openForm", true);
             return "goals/list";
         }
@@ -57,7 +57,6 @@ public class GoalController {
     public String edit(@PathVariable Long id, Model model) {
         model.addAttribute("goalForm", GoalService.toForm(goalService.goal(id)));
         model.addAttribute("goalId", id);
-        model.addAttribute("defaults", goalService.defaults());
         return "goals/edit";
     }
 
@@ -66,7 +65,6 @@ public class GoalController {
             BindingResult result, Model model, RedirectAttributes redirect) {
         if (result.hasErrors()) {
             model.addAttribute("goalId", id);
-            model.addAttribute("defaults", goalService.defaults());
             return "goals/edit";
         }
         goalService.save(id, form);
