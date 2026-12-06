@@ -9,7 +9,7 @@
     <div class="flash err" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}">錯誤</div>
 
     <div th:class="${horizontal} ? 'form-row' : 'form-stack'"
-         th:style="${horizontal} ? 'grid-template-columns: auto 150px 150px 180px 170px 1fr auto' : ''">
+         th:style="${horizontal} ? 'grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end' : ''">
         <div class="field">
             <label>類型</label>
             <div class="type-toggle">
@@ -39,13 +39,6 @@
                 </optgroup>
             </select>
             <div class="field-error" th:errors="*{categoryId}"></div>
-        </div>
-        <div class="field">
-            <label for="accountId">帳戶（選填）</label>
-            <select th:field="*{accountId}">
-                <option value="">不指定</option>
-                <option th:each="a : ${accounts}" th:value="${a.id}" th:text="${a.name} + '（' + ${a.type.label} + '）'">帳戶</option>
-            </select>
         </div>
         <div class="field">
             <label for="note">備註</label>

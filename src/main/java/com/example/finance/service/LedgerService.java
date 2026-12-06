@@ -36,86 +36,40 @@ public class LedgerService {
         this.netWorthService = netWorthService;
     }
 
-    // ===== 收支 =====
+    // ===== 收支（記帳）=====
 
-    /** 列表篩選條件：type / categoryId / accountId 為 null 表示不篩選 */
-    public record Filter(EntryType type, Long categoryId, Long accountId) {
-        boolean matches(LedgerEntry e) {
-            return (type == null || e.getType() == type)
-                    && (categoryId == null || e.getCategory().getId().equals(categoryId))
-                    && (accountId == null || (e.getAccount() != null && e.getAccount().getId().equals(accountId)));
+    public LedgerEntry create(EntryForm form) {
+        LedgerEntry entry = new LedgerEntry();
+
+        entry.setAmount(form.getAmount());
+        entry.setEntryDate(form.getEntryDate());
+        entry.setType(form.getType());
+        entry.setNote(form.getNote());
+
+        Category category = category(form.getCategoryId());
+
+        if (category.getType() != form.getType()) {
+            throw new IllegalArgumentException("「" + category.getName() + "」不是這個類型的分類");
         }
+
+        entry.setCategory(category);
+
+        entryRepository.save(entry);
+        return entry;
     }
 
-    @Transactional(readOnly = true)
-    public List<LedgerEntry> entries(YearMonth month, Filter filter) {
-        return entryRepository.findByEntryDateBetweenOrderByEntryDateDescIdDesc(month.atDay(1), month.atEndOfMonth())
-                .stream().filter(filter::matches).toList();
+    public List<LedgerEntry> findByMonth(YearMonth month) {
+        return entryRepository.findByEntryDateBetweenOrderByEntryDateDescIdDesc(month.atDay(1), month.atEndOfMonth());
     }
 
+    public void delete(Long id) {
+        entryRepository.deleteById(id);
+    }
+
+    /** 首頁的「近期記帳」會用到 */
     @Transactional(readOnly = true)
     public List<LedgerEntry> recent() {
         return entryRepository.findTop10ByOrderByEntryDateDescIdDesc();
-    }
-
-    @Transactional(readOnly = true)
-    public LedgerEntry entry(Long id) {
-        return entryRepository.findById(id).orElseThrow(() -> new NotFoundException("記帳紀錄", id));
-    }
-
-    @Transactional
-    public LedgerEntry saveEntry(Long id, EntryForm form) {
-        LedgerEntry e;
-        if (id == null) {
-            e = new LedgerEntry();
-        } else {
-            e = entry(id);
-            // 先把舊的金額從帳戶退回，再套用新的
-            if (e.getAccount() != null) {
-                e.getAccount().revert(e.getType(), e.getAmount());
-            }
-        }
-        Category category = category(form.getCategoryId());
-        if (category.getType() != form.getType()) {
-            throw new IllegalArgumentException("分類「" + category.getName() + "」不是" + form.getType().getLabel() + "分類");
-        }
-        Account account = form.getAccountId() == null ? null
-                : accountRepository.findById(form.getAccountId())
-                        .orElseThrow(() -> new NotFoundException("帳戶", form.getAccountId()));
-
-        e.setEntryDate(form.getEntryDate());
-        e.setType(form.getType());
-        e.setAmount(form.getAmount());
-        e.setCategory(category);
-        e.setAccount(account);
-        e.setNote(AssetService.blankToNull(form.getNote()));
-        if (account != null) {
-            account.apply(e.getType(), e.getAmount());
-        }
-        entryRepository.save(e);
-        netWorthService.refreshCurrentMonth();
-        return e;
-    }
-
-    @Transactional
-    public void deleteEntry(Long id) {
-        LedgerEntry e = entry(id);
-        if (e.getAccount() != null) {
-            e.getAccount().revert(e.getType(), e.getAmount());
-        }
-        entryRepository.delete(e);
-        netWorthService.refreshCurrentMonth();
-    }
-
-    public static EntryForm toForm(LedgerEntry e) {
-        EntryForm f = new EntryForm();
-        f.setEntryDate(e.getEntryDate());
-        f.setType(e.getType());
-        f.setAmount(e.getAmount());
-        f.setCategoryId(e.getCategory().getId());
-        f.setAccountId(e.getAccount() == null ? null : e.getAccount().getId());
-        f.setNote(e.getNote());
-        return f;
     }
 
     // ===== 分類 =====

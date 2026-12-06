@@ -174,7 +174,7 @@ public class StockService {
         entry.setCategoryId(dividendCategory.getId());
         entry.setAccountId(f.getAccountId());
         entry.setNote("股利｜" + stock.getCode() + " " + stock.getName());
-        Long entryId = ledgerService.saveEntry(null, entry).getId();
+        Long entryId = ledgerService.create(entry).getId();
 
         StockDividend d = new StockDividend();
         d.setStock(stock);
@@ -190,7 +190,7 @@ public class StockService {
         StockDividend d = dividendRepository.findById(id).orElseThrow(() -> new NotFoundException("股利紀錄", id));
         if (d.getLedgerEntryId() != null) {
             try {
-                ledgerService.deleteEntry(d.getLedgerEntryId());
+                ledgerService.delete(d.getLedgerEntryId());
             } catch (NotFoundException ignored) {
                 // 記帳那筆已經被手動刪掉了
             }

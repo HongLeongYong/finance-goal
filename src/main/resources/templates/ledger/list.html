@@ -36,23 +36,6 @@
     <div class="card">
         <h2>
             <span th:text="'明細（' + ${#lists.size(entries)} + ' 筆）'">明細</span>
-            <form method="get" th:action="@{/ledger}" style="display:flex; gap:8px; font-weight:400">
-                <input type="hidden" name="month" th:value="${month}">
-                <select name="type" onchange="this.form.submit()" style="width:110px">
-                    <option value="">全部類型</option>
-                    <option value="EXPENSE" th:selected="${filter.type() != null and filter.type().name() == 'EXPENSE'}">支出</option>
-                    <option value="INCOME" th:selected="${filter.type() != null and filter.type().name() == 'INCOME'}">收入</option>
-                </select>
-                <select name="categoryId" onchange="this.form.submit()" style="width:150px">
-                    <option value="">全部分類</option>
-                    <option th:each="c : ${expenseCategories}" th:value="${c.id}" th:text="${c.displayName}" th:selected="${c.id == filter.categoryId()}"></option>
-                    <option th:each="c : ${incomeCategories}" th:value="${c.id}" th:text="${c.displayName}" th:selected="${c.id == filter.categoryId()}"></option>
-                </select>
-                <select name="accountId" onchange="this.form.submit()" style="width:150px">
-                    <option value="">全部帳戶</option>
-                    <option th:each="a : ${accounts}" th:value="${a.id}" th:text="${a.name}" th:selected="${a.id == filter.accountId()}"></option>
-                </select>
-            </form>
         </h2>
         <div class="table-wrap" th:unless="${#lists.isEmpty(entries)}">
             <table class="sortable">
@@ -79,7 +62,6 @@
                         th:text="(${e.type.name() == 'INCOME'} ? '+' : '−') + ${@fmt.cur(e.amount)}">$0</td>
                     <td class="num muted small" th:data-value="${payRate.workMinutes(e.amount)}" th:text="${payRate.describe(e.amount)}"></td>
                     <td class="actions">
-                        <a class="btn link" th:href="@{/ledger/{id}/edit(id=${e.id})}">編輯</a>
                         <form method="post" th:action="@{/ledger/{id}/delete(id=${e.id})}" data-confirm="確定刪除這筆紀錄？帳戶餘額會一起調回。">
                             <button class="btn link danger" type="submit">刪除</button>
                         </form>
@@ -88,7 +70,56 @@
                 </tbody>
             </table>
         </div>
-        <div class="empty" th:if="${#lists.isEmpty(entries)}">這個月還沒有紀錄（或沒有符合篩選條件的紀錄）</div>
+        <div class="empty" th:if="${#lists.isEmpty(entries)}">這個月還沒有紀錄</div>
+    </div>
+
+    <!-- 分類管理：新增送到 POST /categories、刪除送到 POST /categories/{id}/delete（CategoryController） -->
+    <div class="card" id="categories">
+        <h2>🏷 分類管理 <span class="aside">已經有記帳紀錄的分類不能刪除</span></h2>
+        <div class="flash err" th:if="${categoryError}" th:text="${categoryError}">錯誤</div>
+        <div class="grid cols-2">
+            <div>
+                <h3 class="small muted">支出</h3>
+                <div class="cat-list">
+                    <span class="cat-chip" th:each="c : ${expenseCategories}">
+                        <span th:text="${c.displayName}">餐飲</span>
+                        <form method="post" th:action="@{/categories/{id}/delete(id=${c.id})}" th:data-confirm="'刪除分類「' + ${c.name} + '」？'">
+                            <button class="btn link danger sm" type="submit" title="刪除">✕</button>
+                        </form>
+                    </span>
+                </div>
+            </div>
+            <div>
+                <h3 class="small muted">收入</h3>
+                <div class="cat-list">
+                    <span class="cat-chip" th:each="c : ${incomeCategories}">
+                        <span th:text="${c.displayName}">薪水</span>
+                        <form method="post" th:action="@{/categories/{id}/delete(id=${c.id})}" th:data-confirm="'刪除分類「' + ${c.name} + '」？'">
+                            <button class="btn link danger sm" type="submit" title="刪除">✕</button>
+                        </form>
+                    </span>
+                </div>
+            </div>
+        </div>
+        <form method="post" th:action="@{/categories}" style="margin-top: 18px">
+            <div class="form-row" style="grid-template-columns: 120px 1fr auto; max-width: 520px">
+                <div class="field">
+                    <label for="category-type">類型</label>
+                    <select id="category-type" name="type">
+                        <option value="EXPENSE">支出</option>
+                        <option value="INCOME">收入</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="category-name">分類名稱</label>
+                    <input type="text" id="category-name" name="name" maxlength="30" placeholder="例如：醫療">
+                </div>
+                <div class="field">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn primary">新增分類</button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 </body>
