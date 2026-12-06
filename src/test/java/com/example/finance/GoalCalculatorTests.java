@@ -23,10 +23,13 @@ class GoalCalculatorTests {
     }
 
     @Test
-    void planTenMillionInTenYears() {
-        assertThat(GoalCalculator.requiredMonthly(PV, R, 120, 10_000_000)).isCloseTo(53_792, within(50.0));
-        assertThat(GoalCalculator.requiredAnnualReturn(PV, PMT, 120, 10_000_000)).isBetween(0.14, 0.16);
-        assertThat(GoalCalculator.requiredPrincipal(PMT, R, 120, 10_000_000) - PV).isCloseTo(3_186_000, within(2_000.0));
+    void yearlySeriesSplitsContributionAndGrowth() {
+        var series = GoalCalculator.yearlySeries(PV, PMT, R, 10);
+        assertThat(series).hasSize(11);                                   // 第 0 年 ~ 第 10 年
+        assertThat(series.getFirst().total()).isEqualTo(PV);             // 第 0 年 = 目前本金
+        assertThat(series.getLast().contributed()).isEqualTo(PV + PMT * 120);  // 本金 + 120 個月存入
+        assertThat(series.getLast().total()).isCloseTo(4_752_655, within(1_000.0));
+        assertThat(series.getLast().growth()).isPositive();              // 有報酬
     }
 
     @Test
@@ -34,7 +37,7 @@ class GoalCalculatorTests {
         assertThat(GoalCalculator.monthsToTarget(0, 1000, 0, 12_000)).isEqualTo(12);
         assertThat(GoalCalculator.monthsToTarget(5000, 0, 0, 1000)).isZero();          // 已達成
         assertThat(GoalCalculator.monthsToTarget(0, -500, 0.05, 1_000_000)).isNull();  // 每月虧錢，永遠達不到
-        assertThat(GoalCalculator.requiredMonthly(20_000_000, R, 120, 10_000_000)).isZero();
+        assertThat(GoalCalculator.monthsToTarget(0, 0, 0.05, 1_000_000)).isNull();     // 本金和每月都是 0（欄位留空）
         // 通膨 2%、名目 5% → 實質約 2.94%
         assertThat(GoalCalculator.realRate(0.05, 0.02)).isCloseTo(0.02941, within(0.0001));
     }

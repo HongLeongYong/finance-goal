@@ -4,24 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
+/** 目標頁上「約需 x 年 x 個月」和金額的文字格式 */
 class GoalServiceRulesTests {
 
     @Test
-    void oneOffCategoriesAreNotSuggestedForCutting() {
-        // 近 3 個月只有 1 個月花過（例如 10 月去花蓮）→ 一次性支出
-        assertThat(GoalService.isRecurring(1, 3)).isFalse();
-        // 有 2 個月以上都花過 → 固定支出，可以建議少花
-        assertThat(GoalService.isRecurring(2, 3)).isTrue();
-        assertThat(GoalService.isRecurring(3, 3)).isTrue();
-        // 只有 1 個月的資料，無法判斷 → 全部都算
-        assertThat(GoalService.isRecurring(1, 1)).isTrue();
+    void durationText() {
+        assertThat(GoalService.duration(5)).isEqualTo("5 個月");
+        assertThat(GoalService.duration(24)).isEqualTo("2 年");
+        assertThat(GoalService.duration(41)).isEqualTo("3 年 5 個月");
     }
 
     @Test
-    void cutRatioLabelFollowsTheParameter() {
-        // 「少花 xx%」的文字由 CUT_RATIO 算出：改參數，標題跟著變
-        assertThat(GoalService.pct(GoalService.CUT_RATIO)).isEqualTo("30%");
-        assertThat(GoalService.pct(0.5)).isEqualTo("50%");
-        assertThat(GoalService.pct(0.25)).isEqualTo("25%");
+    void moneyText() {
+        assertThat(GoalService.money(1_234_567.4)).isEqualTo("$1,234,567");
+        assertThat(GoalService.money(0)).isEqualTo("$0");
+        assertThat(GoalService.money(-2_500)).isEqualTo("−$2,500");
     }
 }

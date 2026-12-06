@@ -150,92 +150,68 @@ class WebFlowTests {
         assertThat(categories.existsByTypeAndName(EntryType.EXPENSE, "寵物")).isTrue();
     }
 
+    // ===== 目標試算：全部手動輸入，只算「存到目標需要幾年」=====
+
     @Test
-    void goalsInAllThreeModes() throws Exception {
-        // 先放一點資料：活存 100 萬、本月結餘 2 萬
-        mvc.perform(post("/assets/accounts").param("name", "活存").param("type", "BANK").param("balance", "1000000"));
-        mvc.perform(post("/ledger").param("entryDate", LocalDate.now().toString()).param("type", "INCOME")
-                .param("amount", "50000").param("categoryId", firstCategory(EntryType.INCOME).getId().toString()));
-        mvc.perform(post("/ledger").param("entryDate", LocalDate.now().toString()).param("type", "EXPENSE")
-                .param("amount", "30000").param("categoryId", firstCategory(EntryType.EXPENSE).getId().toString()));
-
-        // 模式三：被動收入每月 3 萬 → 目標 900 萬，10 年，年報酬 5%
-        mvc.perform(post("/goals").param("name", "財務自由").param("targetType", "PASSIVE_INCOME")
-                        .param("monthlyPassiveIncome", "30000").param("withdrawalRate", "4")
-                        .param("mode", "PLAN").param("years", "10").param("annualReturnOverride", "5"))
+    void goalCalculatesTimeToTarget() throws Exception {
+        // 目標 100 萬、本金 10 萬、每月存 2 萬、年報酬 5%
+        mvc.perform(post("/goals").param("name", "買房頭期款").param("targetAmount", "1000000")
+                        .param("principalOverride", "100000").param("monthlySavingOverride", "20000")
+                        .param("annualReturnOverride", "5"))
                 .andExpect(status().is3xxRedirection());
-        Long planId = goals.findAll().getFirst().getId();
-        mvc.perform(get("/goals/" + planId))
+
+        var g = goals.findAll().getFirst();
+        assertThat(g.getMode().name()).isEqualTo("TIME_TO_TARGET");   // 一律存成「存到目標需要幾年」
+        assertThat(g.getPrincipalMode().name()).isEqualTo("MANUAL");
+
+        mvc.perform(get("/goals/" + g.getId()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("$9,000,000")))
-                .andExpect(content().string(containsString("每月要存")))
-                .andExpect(content().string(containsString("提高報酬")))
-                .andExpect(content().string(containsString("少花 30%")))   // 由 CUT_RATIO 算出，不是寫死
-                .andExpect(content().string(containsString("一次投入")));
-
-        // 模式一：不填目標也可以
-        mvc.perform(post("/goals").param("name", "十年後").param("targetType", "AMOUNT")
-                        .param("withdrawalRate", "4").param("mode", "PROJECT").param("years", "10"))
-                .andExpect(status().is3xxRedirection());
-        // 模式二
-        mvc.perform(post("/goals").param("name", "買車").param("targetType", "AMOUNT").param("targetAmount", "1500000")
-                        .param("withdrawalRate", "4").param("mode", "TIME_TO_TARGET"))
-                .andExpect(status().is3xxRedirection());
-        assertThat(goals.count()).isEqualTo(3);
-        for (var g : goals.findAll()) {
-            mvc.perform(get("/goals/" + g.getId())).andExpect(status().isOk());
-        }
-        mvc.perform(get("/goals")).andExpect(content().string(containsString("10 年後約有")));
+                .andExpect(content().string(containsString("約需 3 年 5 個月")))
+                .andExpect(content().string(containsString("目前進度 10%")));
+        mvc.perform(get("/goals")).andExpect(content().string(containsString("買房頭期款")));
         mvc.perform(get("/")).andExpect(content().string(containsString("目標進度")));
     }
 
     @Test
-    void planModeRequiresYears() throws Exception {
-        mvc.perform(post("/goals").param("name", "沒填年數").param("targetType", "AMOUNT").param("targetAmount", "1000000")
-                        .param("withdrawalRate", "4").param("mode", "PLAN"))
+    void targetAmountIsRequired() throws Exception {
+        mvc.perform(post("/goals").param("name", "沒填金額"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("這個模式要填年數")));
+                .andExpect(content().string(containsString("請填目標金額")));
         assertThat(goals.count()).isZero();
     }
 
     @Test
-    void contributionGoalAccumulatesWithoutTouchingLedger() throws Exception {
-        mvc.perform(post("/goals").param("name", "日本旅遊").param("targetType", "AMOUNT").param("targetAmount", "60000")
-                        .param("withdrawalRate", "4").param("mode", "PLAN").param("years", "1"))
+    void blankAssumptionsCountAsZero() throws Exception {
+        // 只填目標金額：本金、每月可存都當 0 → 永遠達不到，提示要填每月存入
+        mvc.perform(post("/goals").param("name", "日本旅遊").param("targetAmount", "60000"))
                 .andExpect(status().is3xxRedirection());
         Long id = goals.findAll().getFirst().getId();
-        long entriesBefore = entries.count();
-
-        String today = LocalDate.now().toString();
-        mvc.perform(post("/goals/" + id + "/contributions").param("deposit", "true")
-                        .param("contributionDate", today).param("amount", "5000").param("note", "第一筆"))
-                .andExpect(status().is3xxRedirection());
-        mvc.perform(post("/goals/" + id + "/contributions").param("deposit", "true")
-                .param("contributionDate", today).param("amount", "3000"));
-        // 存入後自動改成累積式
-        assertThat(goals.findById(id).orElseThrow().getPrincipalMode().name()).isEqualTo("CONTRIBUTIONS");
-
-        // 不能提出超過已存的錢
-        mvc.perform(post("/goals/" + id + "/contributions").param("deposit", "false")
-                .param("contributionDate", today).param("amount", "9000"));
-        mvc.perform(post("/goals/" + id + "/contributions").param("deposit", "false")
-                .param("contributionDate", today).param("amount", "1000"));
-
-        // 本金 = 5,000 + 3,000 − 1,000 = 7,000；只是標記，不會新增記帳
         mvc.perform(get("/goals/" + id))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("$7,000")))
-                .andExpect(content().string(containsString("存入紀錄累積")))
-                .andExpect(content().string(containsString("本月已存")));
-        assertThat(entries.count()).isEqualTo(entriesBefore);
-        mvc.perform(get("/goals")).andExpect(content().string(containsString("累積式・本月已存 $7,000")));
+                .andExpect(content().string(containsString("100 年內達不到")))
+                .andExpect(content().string(containsString("請輸入大於 0 的每月存入金額")));
+
+        // 本金已經超過目標 → 已經達成
+        mvc.perform(post("/goals").param("name", "緊急預備金").param("targetAmount", "160000")
+                .param("principalOverride", "180000"));
+        Long reachedId = goals.findAll().stream().filter(x -> x.getName().equals("緊急預備金")).findFirst().orElseThrow().getId();
+        mvc.perform(get("/goals/" + reachedId))
+                .andExpect(content().string(containsString("已經達成了")));
     }
 
     @Test
-    void manualPrincipalRequiresAmount() throws Exception {
-        mvc.perform(post("/goals").param("name", "手動本金").param("targetType", "AMOUNT").param("targetAmount", "100000")
-                        .param("withdrawalRate", "4").param("mode", "TIME_TO_TARGET").param("principalMode", "MANUAL"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("選了「手動輸入」就要填本金")));
+    void goalCanBeEditedAndDeleted() throws Exception {
+        mvc.perform(post("/goals").param("name", "買車").param("targetAmount", "300000")
+                .param("monthlySavingOverride", "10000"));
+        Long id = goals.findAll().getFirst().getId();
+
+        mvc.perform(get("/goals/" + id + "/edit")).andExpect(status().isOk());
+        mvc.perform(post("/goals/" + id).param("name", "買車").param("targetAmount", "500000")
+                        .param("monthlySavingOverride", "10000"))
+                .andExpect(status().is3xxRedirection());
+        assertThat(goals.findById(id).orElseThrow().getTargetAmount()).isEqualByComparingTo("500000");
+
+        mvc.perform(post("/goals/" + id + "/delete")).andExpect(status().is3xxRedirection());
+        assertThat(goals.count()).isZero();
     }
 }
