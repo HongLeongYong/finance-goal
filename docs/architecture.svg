@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="960" viewBox="0 0 1344 960">
+  <!-- 系統架構圖原始檔。修改後用瀏覽器打開，或用 headless Chrome 輸出成 architecture.png -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B5B5AD"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; fill: #1F1F1F; }
+      .title { font-size: 26px; font-weight: 700; }
+      .h { font-size: 23px; font-weight: 700; }
+      .t { font-size: 20px; fill: #5A5A55; }
+      .lbl { font-size: 19px; fill: #5A5A55; }
+      .box { fill: #FFFFFF; stroke: #C9C9C2; stroke-width: 2; }
+      .inbox { fill: #F4F4F1; stroke: #C9C9C2; stroke-width: 2; }
+      .line { fill: none; stroke: #B5B5AD; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1344" height="960" fill="#FFFFFF"/>
+
+  <text class="title" x="40" y="52">瀏覽器只跟 Spring Boot 溝通，股價先存進 MySQL 再顯示</text>
+
+  <!-- 瀏覽器 -->
+  <rect class="box" x="407" y="85" width="530" height="98" rx="14"/>
+  <text class="h" x="672" y="126" text-anchor="middle">瀏覽器</text>
+  <text class="t" x="672" y="162" text-anchor="middle">Thymeleaf 頁面 + Chart.js 圖表</text>
+  <path class="line" d="M672,183 V246"/>
+  <text class="lbl" x="694" y="222">HTTP：看頁面、送表單</text>
+
+  <!-- Spring Boot 容器 -->
+  <rect x="40" y="248" width="1264" height="402" rx="16" fill="#ECECE9" stroke="#C9C9C2" stroke-width="2"/>
+  <text class="h" x="70" y="290" style="font-size:22px">Spring Boot 4.1（Java 21）</text>
+
+  <!-- web -->
+  <rect class="inbox" x="70" y="340" width="360" height="140" rx="12"/>
+  <text class="h" x="92" y="378">web：Controller</text>
+  <text class="t" x="92" y="412">7 個頁面、36 個路由</text>
+  <text class="t" x="92" y="442">表單驗證、錯誤訊息</text>
+
+  <!-- service -->
+  <rect class="inbox" x="490" y="340" width="380" height="140" rx="12"/>
+  <text class="h" x="512" y="378">service：商業邏輯</text>
+  <text class="t" x="512" y="412">記帳、資產、目標試算、設定（分薪）</text>
+  <text class="t" x="512" y="442">所有公式都在這層</text>
+  <text class="t" x="512" y="468" style="font-size:18px">排程：每天 23:55 淨資產快照</text>
+
+  <!-- stock -->
+  <rect class="inbox" x="930" y="340" width="344" height="140" rx="12"/>
+  <text class="h" x="952" y="378">stock：台股</text>
+  <text class="t" x="952" y="412">持股損益、查代號、抓收盤價</text>
+  <text class="t" x="952" y="442">排程：交易日 14:45、17:30</text>
+
+  <!-- web → service、web → stock -->
+  <path class="line" d="M430,410 H488"/>
+  <path class="line" d="M250,340 V312 H1100 V338"/>
+  <text class="lbl" x="560" y="304">股票頁</text>
+  <!-- stock → service -->
+  <path class="line" d="M930,440 H872"/>
+  <text class="lbl" x="880" y="505" style="font-size:16px">手續費、股利記帳</text>
+
+  <!-- repository -->
+  <rect class="inbox" x="70" y="530" width="800" height="96" rx="12"/>
+  <text class="h" x="92" y="568">repository：Spring Data JPA + Hibernate</text>
+  <text class="t" x="92" y="602">實體對應資料表，啟動時檢查欄位</text>
+  <path class="line" d="M680,480 V528"/>
+
+  <!-- stock → repository -->
+  <path class="line" d="M1070,480 V578 H872"/>
+  <text class="lbl" x="926" y="568">存股價</text>
+
+  <!-- repository → MySQL -->
+  <path class="line" d="M362,626 V748"/>
+  <text class="lbl" x="384" y="700">讀寫資料</text>
+
+  <!-- stock → 外部 -->
+  <path class="line" d="M1190,480 V748"/>
+  <text class="lbl" x="968" y="700">HTTPS 每日抓收盤價</text>
+
+  <!-- MySQL -->
+  <rect x="70" y="750" width="588" height="130" rx="14" fill="#E6EEF8" stroke="#3A7BD5" stroke-width="3"/>
+  <text class="h" x="92" y="790">MySQL 26.7：finance_goal</text>
+  <text class="t" x="92" y="824" style="fill:#2B2B2B">12 張資料表，Flyway V1～V7 自動建立</text>
+  <text class="t" x="92" y="854" style="fill:#2B2B2B">頁面只讀這裡，股價也存在這裡</text>
+
+  <!-- 外部 -->
+  <rect class="box" x="718" y="750" width="586" height="160" rx="14"/>
+  <text class="h" x="740" y="790">外部：證交所／櫃買中心</text>
+  <text class="t" x="740" y="824">OpenAPI 全市場收盤價（通常隔天更新）</text>
+  <text class="t" x="740" y="854">個股日成交資訊（收盤當天補抓）</text>
+  <text class="t" x="740" y="884">免費、不需要 API key</text>
+</svg>
