@@ -47,8 +47,7 @@
                          th:data-per-second="${payRate.perSecond()}"
                          th:data-start="${#temporals.format(payRate.workStartTime(), 'HH:mm')}"
                          th:data-end="${#temporals.format(payRate.workEndTime(), 'HH:mm')}"
-                         th:data-break-start="${payRate.hasBreak()} ? ${#temporals.format(payRate.breakStartTime(), 'HH:mm')} : null"
-                         th:data-break-end="${payRate.hasBreak()} ? ${#temporals.format(payRate.breakEndTime(), 'HH:mm')} : null">$0.00</div>
+                         th:data-break-minutes="${payRate.breakMinutes()}">$0.00</div>
                     <div id="earn-status" class="earn-status">計算中…</div>
                 </div>
                 <dl class="rate-list">

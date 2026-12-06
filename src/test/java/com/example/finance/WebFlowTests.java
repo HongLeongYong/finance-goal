@@ -56,22 +56,22 @@ class WebFlowTests {
         mvc.perform(post("/settings/profile")
                         .param("monthlySalary", "52800").param("workDaysPerMonth", "22")
                         .param("workStartTime", "09:00").param("workEndTime", "18:00")
-                        .param("breakStartTime", "12:00").param("breakEndTime", "13:00"))
+                        .param("breakMinutes", "60"))
                 .andExpect(status().is3xxRedirection());
         mvc.perform(get("/"))
                 .andExpect(content().string(containsString("$5.00")))   // 分薪
                 .andExpect(content().string(containsString("earn-today")))
-                .andExpect(content().string(containsString("data-break-start=\"12:00\"")));
+                .andExpect(content().string(containsString("data-break-minutes=\"60\"")));
     }
 
     @Test
-    void rejectsLunchBreakOutsideWorkHours() throws Exception {
+    void rejectsLunchBreakLongerThanWorkDay() throws Exception {
         mvc.perform(post("/settings/profile")
                         .param("monthlySalary", "42000").param("workDaysPerMonth", "22")
-                        .param("workStartTime", "08:30").param("workEndTime", "17:00")
-                        .param("breakStartTime", "18:00").param("breakEndTime", "19:00"))
+                        .param("workStartTime", "09:00").param("workEndTime", "11:00")
+                        .param("breakMinutes", "120"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("午休要同時填開始和結束")));
+                .andExpect(content().string(containsString("午休要比上班時間短")));
     }
 
     @Test

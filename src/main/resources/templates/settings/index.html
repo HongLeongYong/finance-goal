@@ -1,3 +1,4 @@
+<!-- 第八步 -->
 <!DOCTYPE html>
 <html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout('設定', ~{::#page}, ~{})}">
@@ -16,8 +17,8 @@
             <form method="post" th:action="@{/settings/profile}" th:object="${profileForm}">
                 <div class="form-grid-2" style="margin-bottom: 14px">
                     <div class="field">
-                        <label for="monthlySalary">月薪（實領或稅前皆可，自己決定）</label>
-                        <input type="number" th:field="*{monthlySalary}" min="0" step="any" required>
+                        <label for="monthlySalary">月薪（台幣，不留小數；實領或稅前皆可）</label>
+                        <input type="number" th:field="*{monthlySalary}" min="0" step="1" required>
                         <div class="field-error" th:errors="*{monthlySalary}"></div>
                     </div>
                     <div class="field">
@@ -37,16 +38,13 @@
                         <div class="field-error" th:errors="*{workPeriodValid}"></div>
                     </div>
                     <div class="field">
-                        <label for="breakStartTime">午休開始（選填）</label>
-                        <input type="time" th:field="*{breakStartTime}">
-                    </div>
-                    <div class="field">
-                        <label for="breakEndTime">午休結束（選填）</label>
-                        <input type="time" th:field="*{breakEndTime}">
+                        <label for="breakMinutes">午休幾分鐘（沒有午休填 0）</label>
+                        <input type="number" th:field="*{breakMinutes}" min="0" max="240" step="1" required>
+                        <div class="field-error" th:errors="*{breakMinutes}"></div>
                         <div class="field-error" th:errors="*{breakValid}"></div>
                     </div>
                 </div>
-                <p class="small muted" style="margin: 0 0 14px">每天工時 = 下班 − 上班 − 午休，會自動計算。午休時間不算錢，首頁的「今天已經賺了」也會在午休時暫停。</p>
+                <p class="small muted" style="margin: 0 0 14px">每天工時 = 下班 − 上班 − 午休分鐘數，會自動計算。午休時間不算錢，首頁的「今天已經賺了」會把午休平均扣掉。</p>
                 <h3 class="form-section">📈 券商手續費（買賣股票時自動計算）</h3>
                 <div class="form-grid-2" style="margin-bottom: 14px">
                     <div class="field">
@@ -68,7 +66,7 @@
             <h2>目前換算結果</h2>
             <dl class="rate-list" th:if="${payRate.configured}">
                 <dt>上班時段</dt><dd th:text="${#temporals.format(payRate.workStartTime(), 'HH:mm')} + '–' + ${#temporals.format(payRate.workEndTime(), 'HH:mm')}">08:30–17:00</dd>
-                <dt>午休</dt><dd th:text="${payRate.hasBreak()} ? ${#temporals.format(payRate.breakStartTime(), 'HH:mm')} + '–' + ${#temporals.format(payRate.breakEndTime(), 'HH:mm')} : '無'">12:15–13:30</dd>
+                <dt>午休</dt><dd th:text="${payRate.breakMinutes() > 0} ? ${payRate.breakMinutes()} + ' 分鐘' : '無'">75 分鐘</dd>
                 <dt>每天工時</dt><dd th:text="${payRate.workHoursPerDay().stripTrailingZeros().toPlainString()} + ' 小時'">7.25 小時</dd>
                 <dt>每月工時</dt><dd th:text="${payRate.hoursPerMonth().stripTrailingZeros().toPlainString()} + ' 小時'">176 小時</dd>
                 <dt>時薪</dt><dd th:text="${@fmt.cur(payRate.perHour(), 1)}">$0</dd>

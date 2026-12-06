@@ -156,7 +156,9 @@
         });
     });
 
-    // ---- 今天已經賺了多少（上班時間內每 0.1 秒跳動，午休暫停） ----
+    // ---- 今天已經賺了多少（上班時間內每 0.1 秒跳動） ----
+    // 設定只存「午休幾分鐘」，不知道午休是幾點，所以把午休平均攤在整個上班時段：
+    // 下班那一刻剛好等於一天的薪水（= 秒薪 × 實際工作秒數）
     const earn = document.getElementById('earn-today');
     if (earn) {
         const perSecond = parseFloat(earn.dataset.perSecond);
@@ -165,9 +167,8 @@
         // "08:30" → 當天 0 點起算的秒數
         const toSec = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
         const start = toSec(ds.start), end = toSec(ds.end);
-        const hasBreak = !!(ds.breakStart && ds.breakEnd);
-        const bStart = hasBreak ? toSec(ds.breakStart) : 0, bEnd = hasBreak ? toSec(ds.breakEnd) : 0;
-        const overlap = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+        const breakSec = (parseInt(ds.breakMinutes || '0', 10) || 0) * 60;
+        const ratio = end > start ? Math.max(0, (end - start - breakSec) / (end - start)) : 0;
         const fmtLeft = (sec) => {
             const m = Math.ceil(sec / 60);
             return m >= 60 ? `${Math.floor(m / 60)} 小時 ${m % 60} 分` : `${m} 分鐘`;
@@ -177,16 +178,13 @@
             const now = new Date();
             const t = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
             const weekend = now.getDay() === 0 || now.getDay() === 6;
-            // 已工作秒數 = [上班, 現在] 的長度 − 其中落在午休的部分
             const until = Math.min(Math.max(t, start), end);
-            const worked = weekend ? 0 : (until - start) - (hasBreak ? overlap(start, until, bStart, bEnd) : 0);
+            const worked = weekend ? 0 : (until - start) * ratio;
 
             let text;
             if (weekend) text = '今天是週末，好好休息 🌴';
             else if (t < start) text = `還沒上班（${ds.start} 開始計算）`;
             else if (t >= end) text = '今天已下班，辛苦了 🎉';
-            else if (hasBreak && t >= bStart && t < bEnd) text = `午休中 🍱 暫停計算，${ds.breakEnd} 繼續（還有 ${fmtLeft(bEnd - t)}）`;
-            else if (hasBreak && t < bStart) text = `上班中…距離午休還有 ${fmtLeft(bStart - t)}`;
             else text = `上班中…距離下班還有 ${fmtLeft(end - t)}`;
 
             earn.textContent = '$' + fmtMoney(Math.max(worked, 0) * perSecond, 2);

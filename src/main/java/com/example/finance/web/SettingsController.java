@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// 第7步
+// 合併版：除了薪資工時，還有收支分類（rain 的記帳在用），所以存薪資的網址是 POST /settings/profile
 @Controller
-@RequestMapping("/settings")
+@RequestMapping("/settings")   // 這個類別裡的網址都以 /settings 開頭
 public class SettingsController {
 
     private final ProfileService profileService;
@@ -28,6 +30,7 @@ public class SettingsController {
         this.ledgerService = ledgerService;
     }
 
+    /** 打開設定頁：GET /settings */
     @GetMapping
     public String settings(Model model) {
         if (!model.containsAttribute("profileForm")) {
@@ -37,20 +40,22 @@ public class SettingsController {
             model.addAttribute("categoryForm", new CategoryForm());
         }
         addCategories(model);
-        return "settings/index";
+        return "settings/index";   // → templates/settings/index.html
     }
 
+    /** 按下「儲存」：POST /settings/profile */
     @PostMapping("/profile")
     public String saveProfile(@Valid @ModelAttribute("profileForm") ProfileForm form, BindingResult result,
             Model model, RedirectAttributes redirect) {
         if (result.hasErrors()) {
+            // 有填錯：不存檔，回到同一頁顯示紅字（表單保留使用者剛填的值）
             model.addAttribute("categoryForm", new CategoryForm());
             addCategories(model);
             return "settings/index";
         }
         profileService.update(form);
         redirect.addFlashAttribute("message", "已更新薪資與上下班時間");
-        return "redirect:/settings";
+        return "redirect:/settings";   // 存檔成功：轉址回 GET /settings
     }
 
     @PostMapping("/categories")
