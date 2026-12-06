@@ -93,7 +93,7 @@ cp src/main/resources/application-local.properties.example src/main/resources/ap
 
 ### 想直接看到示範資料？（選用）
 
-專案附了一份假資料 [`docs/demo-data.sql`](docs/demo-data.sql)：模擬一位 28 歲、在台北租屋的上班族，2025/11～2026/11 約 1,390 筆記帳、5 個帳戶、2 筆定存、8 個目標、3 檔台股。
+專案附了一份假資料 [`docs/demo-data.sql`](docs/demo-data.sql)：模擬一位 28 歲、在台北租屋的上班族，2025/11～2026/11 約 1,390 筆記帳、5 個帳戶、2 筆定存、2 個目標、3 檔台股。
 
 先用方法 B **啟動過一次**（讓 Flyway 建好資料表），再執行：
 
