@@ -45,7 +45,6 @@
                     <th data-sort="text">類型</th>
                     <th data-sort="text">分類</th>
                     <th>備註</th>
-                    <th data-sort="text">帳戶</th>
                     <th data-sort="num" class="num">金額</th>
                     <th data-sort="num" class="num">= 工作時間</th>
                     <th></th>
@@ -57,7 +56,6 @@
                     <td><span class="badge" th:classappend="${e.type.name()}" th:text="${e.type.label}">支出</span></td>
                     <td th:text="${e.category.displayName}">餐飲</td>
                     <td class="muted" th:text="${e.note}">午餐</td>
-                    <td th:text="${e.account != null} ? ${e.account.name} : '—'">—</td>
                     <td class="num" th:data-value="${e.amount}" th:classappend="${e.type.name() == 'INCOME'} ? 'income' : 'expense'"
                         th:text="(${e.type.name() == 'INCOME'} ? '+' : '−') + ${@fmt.cur(e.amount)}">$0</td>
                     <td class="num muted small" th:data-value="${payRate.workMinutes(e.amount)}" th:text="${payRate.describe(e.amount)}"></td>
