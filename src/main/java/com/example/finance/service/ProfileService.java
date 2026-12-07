@@ -26,7 +26,7 @@ public class ProfileService {
                 .orElseThrow(() -> new IllegalStateException("找不到 profile，請確認 Flyway migration 有執行"));
     }
 
-    /** 目前的分薪：給設定頁、rain 的記帳、hanz 的目標使用 */
+    /** 目前的分薪：給設定頁、rain 的記帳、Hans 的目標使用 */
     @Transactional(readOnly = true)
     public PayRate payRate() {
         Profile p = get();
