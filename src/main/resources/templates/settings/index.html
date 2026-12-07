@@ -7,7 +7,7 @@
     <div class="page-head">
         <div>
             <h1>設定</h1>
-            <div class="sub">薪資工時（用來算你一分鐘值多少錢）與收支分類</div>
+            <div class="sub">薪資工時（用來算你一分鐘值多少錢）。收支分類請到記帳頁管理</div>
         </div>
     </div>
 
@@ -76,56 +76,6 @@
             </dl>
             <div class="muted" th:unless="${payRate.configured}">填好月薪後這裡會顯示時薪、分薪、秒薪。</div>
         </div>
-    </div>
-
-    <div class="card" id="categories">
-        <h2>🏷 收支分類 <span class="aside">已經有記帳紀錄的分類不能刪除</span></h2>
-        <div class="grid cols-2">
-            <div>
-                <h3 class="small muted">支出</h3>
-                <div class="cat-list">
-                    <span class="cat-chip" th:each="c : ${expenseCategories}">
-                        <span th:text="${c.displayName}">餐飲</span>
-                        <form method="post" th:action="@{/settings/categories/{id}/delete(id=${c.id})}" th:data-confirm="'刪除分類「' + ${c.name} + '」？'">
-                            <button class="btn link danger sm" type="submit" title="刪除">✕</button>
-                        </form>
-                    </span>
-                </div>
-            </div>
-            <div>
-                <h3 class="small muted">收入</h3>
-                <div class="cat-list">
-                    <span class="cat-chip" th:each="c : ${incomeCategories}">
-                        <span th:text="${c.displayName}">薪水</span>
-                        <form method="post" th:action="@{/settings/categories/{id}/delete(id=${c.id})}" th:data-confirm="'刪除分類「' + ${c.name} + '」？'">
-                            <button class="btn link danger sm" type="submit" title="刪除">✕</button>
-                        </form>
-                    </span>
-                </div>
-            </div>
-        </div>
-        <form method="post" th:action="@{/settings/categories}" th:object="${categoryForm}" style="margin-top: 18px">
-            <div class="flash err" th:each="err : ${#fields.globalErrors()}" th:text="${err}">錯誤</div>
-            <div class="form-row" style="grid-template-columns: 120px 100px 1fr auto; max-width: 640px">
-                <div class="field">
-                    <label for="type">類型</label>
-                    <select th:field="*{type}">
-                        <option value="EXPENSE">支出</option>
-                        <option value="INCOME">收入</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="icon">圖示</label>
-                    <input type="text" th:field="*{icon}" maxlength="10" placeholder="🐶">
-                </div>
-                <div class="field">
-                    <label for="name">名稱</label>
-                    <input type="text" th:field="*{name}" maxlength="30" placeholder="例如：寵物" required>
-                    <div class="field-error" th:errors="*{name}"></div>
-                </div>
-                <div class="field"><button class="btn primary" type="submit">新增分類</button></div>
-            </div>
-        </form>
     </div>
 </div>
 </body>

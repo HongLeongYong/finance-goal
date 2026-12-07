@@ -161,7 +161,7 @@
         <summary th:text="'現金股利（' + ${#lists.size(dividends)} + ' 筆）'">現金股利</summary>
         <form method="post" th:action="@{/stocks/dividends}" th:object="${dividendForm}" th:unless="${#lists.isEmpty(portfolio.holdings())}">
             <div class="flash err" th:each="err : ${#fields.globalErrors()}" th:text="${err}">錯誤</div>
-            <div class="form-row" style="grid-template-columns: 200px 160px 160px 200px 1fr auto">
+            <div class="form-row" style="grid-template-columns: 200px 160px 160px 1fr auto">
                 <div class="field">
                     <label for="dividendCode">股票</label>
                     <select id="dividendCode" name="code">
@@ -178,14 +178,6 @@
                     <label for="amount">實際入帳金額</label>
                     <input type="number" th:field="*{amount}" min="1" step="1" required>
                     <div class="field-error" th:errors="*{amount}"></div>
-                </div>
-                <div class="field">
-                    <label for="dividendAccount">入帳帳戶</label>
-                    <select id="dividendAccount" name="accountId">
-                        <option value="">不指定</option>
-                        <option th:each="a : ${accounts}" th:value="${a.id}" th:text="${a.name}"
-                                th:selected="${a.id == dividendForm.accountId}">薪轉帳戶</option>
-                    </select>
                 </div>
                 <div class="field">
                     <label for="dividendNote">備註</label>

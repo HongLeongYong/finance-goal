@@ -134,7 +134,7 @@ mysql -u app_user -p finance_goal < docs/demo-data.sql
 ./mvnw test
 ```
 
-51 個自動化測試，使用 H2 記憶體資料庫（MySQL 相容模式），**不需要 MySQL，也不會連網**，不會動到你的真實資料。
+50 個自動化測試，使用 H2 記憶體資料庫（MySQL 相容模式），**不需要 MySQL，也不會連網**，不會動到你的真實資料。
 
 ---
 

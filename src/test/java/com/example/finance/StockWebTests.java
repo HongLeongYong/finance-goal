@@ -113,12 +113,12 @@ class StockWebTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("只持有 1000 股")));
 
-        // 股利：同時記一筆股利收入，入帳到交割帳戶
+        // 股利：同時記一筆股利收入（記帳和帳戶分開，不動帳戶餘額）
         mvc.perform(post("/stocks/dividends").param("code", "0050").param("payDate", "2026-11-15")
-                        .param("amount", "1000").param("accountId", acc.getId().toString()))
+                        .param("amount", "1000"))
                 .andExpect(status().is3xxRedirection());
         assertThat(entries.findAll()).anyMatch(e -> e.getNote().startsWith("股利｜0050"));
-        assertThat(accounts.findById(acc.getId()).orElseThrow().getBalance()).isEqualByComparingTo("110924");
+        assertThat(accounts.findById(acc.getId()).orElseThrow().getBalance()).isEqualByComparingTo("109924");
 
         // 賣 500 股 @ 100：ETF 證交稅 0.1% = 50
         mvc.perform(post("/stocks/trades").param("type", "SELL").param("code", "0050").param("tradeDate", "2026-11-12")

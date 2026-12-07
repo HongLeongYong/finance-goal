@@ -172,7 +172,6 @@ public class StockService {
         entry.setType(EntryType.INCOME);
         entry.setAmount(f.getAmount());
         entry.setCategoryId(dividendCategory.getId());
-        entry.setAccountId(f.getAccountId());
         entry.setNote("股利｜" + stock.getCode() + " " + stock.getName());
         Long entryId = ledgerService.create(entry).getId();
 

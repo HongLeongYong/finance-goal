@@ -62,7 +62,7 @@
                         th:text="(${e.type.name() == 'INCOME'} ? '+' : '−') + ${@fmt.cur(e.amount)}">$0</td>
                     <td class="num muted small" th:data-value="${payRate.workMinutes(e.amount)}" th:text="${payRate.describe(e.amount)}"></td>
                     <td class="actions">
-                        <form method="post" th:action="@{/ledger/{id}/delete(id=${e.id})}" data-confirm="確定刪除這筆紀錄？帳戶餘額會一起調回。">
+                        <form method="post" th:action="@{/ledger/{id}/delete(id=${e.id})}" data-confirm="確定刪除這筆紀錄？">
                             <button class="btn link danger" type="submit">刪除</button>
                         </form>
                     </td>

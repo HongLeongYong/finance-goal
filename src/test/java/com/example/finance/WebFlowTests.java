@@ -75,47 +75,34 @@ class WebFlowTests {
     }
 
     @Test
-    void entriesAdjustAccountBalanceAndCanBeEditedAndDeleted() throws Exception {
+    void entriesCanBeCreatedListedAndDeleted() throws Exception {
+        // 記帳和帳戶分開：記帳不會動帳戶餘額
         mvc.perform(post("/assets/accounts").param("name", "測試活存").param("type", "BANK").param("balance", "10000"))
                 .andExpect(status().is3xxRedirection());
         Account acc = accounts.findByArchivedFalseOrderByTypeAscIdAsc().getFirst();
         Long food = firstCategory(EntryType.EXPENSE).getId();
-        String today = LocalDate.now().toString();
 
-        mvc.perform(post("/ledger").param("entryDate", today).param("type", "EXPENSE").param("amount", "250")
-                        .param("categoryId", food.toString()).param("accountId", acc.getId().toString()).param("note", "午餐"))
+        mvc.perform(post("/ledger").param("entryDate", LocalDate.now().toString()).param("type", "EXPENSE")
+                        .param("amount", "250").param("categoryId", food.toString()).param("note", "午餐"))
                 .andExpect(status().is3xxRedirection());
-        assertThat(accounts.findById(acc.getId()).orElseThrow().getBalance()).isEqualByComparingTo("9750");
+        assertThat(entries.count()).isEqualTo(1);
+        assertThat(accounts.findById(acc.getId()).orElseThrow().getBalance()).isEqualByComparingTo("10000");
 
-        Long entryId = entries.findAll().getFirst().getId();
-        mvc.perform(post("/ledger/" + entryId).param("entryDate", today).param("type", "EXPENSE").param("amount", "100")
-                        .param("categoryId", food.toString()).param("accountId", acc.getId().toString()))
-                .andExpect(status().is3xxRedirection());
-        assertThat(accounts.findById(acc.getId()).orElseThrow().getBalance()).isEqualByComparingTo("9900");
-
-        mvc.perform(get("/ledger")).andExpect(content().string(containsString("−$100")));
+        mvc.perform(get("/ledger")).andExpect(content().string(containsString("−$250")));
         mvc.perform(get("/ledger/report")).andExpect(status().isOk());
 
+        Long entryId = entries.findAll().getFirst().getId();
         mvc.perform(post("/ledger/" + entryId + "/delete")).andExpect(status().is3xxRedirection());
-        assertThat(accounts.findById(acc.getId()).orElseThrow().getBalance()).isEqualByComparingTo("10000");
-        assertThat(snapshots.findAll()).isNotEmpty();
-    }
-
-    @Test
-    void creditCardExpenseIncreasesDebt() throws Exception {
-        mvc.perform(post("/assets/accounts").param("name", "信用卡").param("type", "LIABILITY").param("balance", "0"));
-        Account card = accounts.findByArchivedFalseOrderByTypeAscIdAsc().getFirst();
-        mvc.perform(post("/ledger").param("entryDate", LocalDate.now().toString()).param("type", "EXPENSE")
-                .param("amount", "3000").param("categoryId", firstCategory(EntryType.EXPENSE).getId().toString())
-                .param("accountId", card.getId().toString()));
-        assertThat(accounts.findById(card.getId()).orElseThrow().getBalance()).isEqualByComparingTo("3000");
+        assertThat(entries.count()).isZero();
     }
 
     @Test
     void rejectsCategoryOfWrongType() throws Exception {
+        // 填錯會留在記帳頁顯示錯誤（不重新導向）
         mvc.perform(post("/ledger").param("entryDate", LocalDate.now().toString()).param("type", "EXPENSE")
                 .param("amount", "100").param("categoryId", firstCategory(EntryType.INCOME).getId().toString()))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("不是這個類型的分類")));
         assertThat(entries.count()).isZero();
     }
 
@@ -142,10 +129,10 @@ class WebFlowTests {
         Category food = firstCategory(EntryType.EXPENSE);
         mvc.perform(post("/ledger").param("entryDate", LocalDate.now().toString()).param("type", "EXPENSE")
                 .param("amount", "80").param("categoryId", food.getId().toString()));
-        mvc.perform(post("/settings/categories/" + food.getId() + "/delete")).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/categories/" + food.getId() + "/delete")).andExpect(status().is3xxRedirection());
         assertThat(categories.existsById(food.getId())).isTrue();
 
-        mvc.perform(post("/settings/categories").param("type", "EXPENSE").param("icon", "🐶").param("name", "寵物"))
+        mvc.perform(post("/categories").param("type", "EXPENSE").param("name", "寵物"))
                 .andExpect(status().is3xxRedirection());
         assertThat(categories.existsByTypeAndName(EntryType.EXPENSE, "寵物")).isTrue();
     }

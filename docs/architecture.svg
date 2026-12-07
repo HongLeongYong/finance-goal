@@ -33,7 +33,7 @@
   <!-- web -->
   <rect class="inbox" x="70" y="340" width="360" height="140" rx="12"/>
   <text class="h" x="92" y="378">web：Controller</text>
-  <text class="t" x="92" y="412">7 個頁面、36 個路由</text>
+  <text class="t" x="92" y="412">7 個頁面、34 個路由</text>
   <text class="t" x="92" y="442">表單驗證、錯誤訊息</text>
 
   <!-- service -->

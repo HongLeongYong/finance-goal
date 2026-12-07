@@ -72,6 +72,18 @@ public class LedgerController {
         return "redirect:/ledger";
     }
 
+    /** 月報表：選單、首頁、記帳頁的「看月報表 →」都連到這裡 */
+    @GetMapping("/report")
+    public String report(@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month,
+            Model model) {
+        if (month == null) {
+            month = YearMonth.now();
+        }
+        model.addAttribute("month", month);
+        model.addAttribute("report", ledgerService.report(month));
+        return "ledger/report";
+    }
+
     /** 記帳頁需要的資料：list 和 create（填錯時）都會用到 */
     private void addPageData(Model model, YearMonth month) {
         model.addAttribute("month", month);
